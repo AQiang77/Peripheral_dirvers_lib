@@ -26,6 +26,7 @@ public:
 
     Status initialize(gpio_num_t sda, gpio_num_t scl);
     Status initialize(const Config &config);
+    Status reset();
     Status deinitialize();
 
     [[nodiscard]] bool isInitialized() const noexcept;

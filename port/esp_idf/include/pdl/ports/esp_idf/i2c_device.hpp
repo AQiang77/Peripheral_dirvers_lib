@@ -40,6 +40,8 @@ public:
         std::uint32_t timeout_ms) override;
 
 private:
+    [[nodiscard]] bool recoverDevice() noexcept;
+
     i2c_master_bus_handle_t bus_;
     i2c_master_dev_handle_t device_{nullptr};
     std::uint16_t address_;
