@@ -1,4 +1,5 @@
 #include <pdl/ports/esp_idf/i2c_bus.hpp>
+#include <pdl/core/log.hpp>
 
 namespace
 {
@@ -41,10 +42,22 @@ Status I2cBus::initialize(gpio_num_t sda, gpio_num_t scl)
 Status I2cBus::initialize(const Config &config)
 {
     if (handle_ != nullptr)
+    {
+        PDL_LOGW("Cannot initialize I2C bus: already initialized");
         return Status::already_initialized;
+    }
     if (config.sda == GPIO_NUM_NC || config.scl == GPIO_NUM_NC ||
         config.sda == config.scl)
+    {
+        PDL_LOGW("Cannot initialize I2C bus: invalid SDA/SCL pins");
         return Status::invalid_argument;
+    }
+
+    PDL_LOGI(
+        "Initializing I2C bus: port=%d, SDA=%d, SCL=%d",
+        static_cast<int>(config.port),
+        static_cast<int>(config.sda),
+        static_cast<int>(config.scl));
 
     i2c_master_bus_config_t bus_config{};
     bus_config.i2c_port = config.port;
@@ -54,18 +67,43 @@ Status I2cBus::initialize(const Config &config)
     bus_config.glitch_ignore_cnt = config.glitch_ignore_count;
     bus_config.flags.enable_internal_pullup = config.enable_internal_pullup;
 
-    return toStatus(i2c_new_master_bus(&bus_config, &handle_));
+    const Status status = toStatus(i2c_new_master_bus(&bus_config, &handle_));
+    if (isOk(status))
+        PDL_LOGI("I2C bus initialized");
+    else
+        PDL_LOGE("I2C bus initialization failed: %s", statusName(status));
+    return status;
 }
 
 Status I2cBus::deinitialize()
 {
     if (handle_ == nullptr)
+    {
+        PDL_LOGW("Cannot deinitialize I2C bus: not initialized");
         return Status::not_initialized;
+    }
 
     const esp_err_t error = i2c_del_master_bus(handle_);
     if (error == ESP_OK)
         handle_ = nullptr;
-    return toStatus(error);
+    const Status status = toStatus(error);
+    if (isOk(status))
+        PDL_LOGI("I2C bus deinitialized");
+    else
+        PDL_LOGE("I2C bus deinitialization failed: %s", statusName(status));
+    return status;
+}
+
+Status I2cBus::reset()
+{
+    if (handle_ == nullptr)
+        return Status::not_initialized;
+    const Status status = toStatus(i2c_master_bus_reset(handle_));
+    if (isOk(status))
+        PDL_LOGI("I2C bus controller reset");
+    else
+        PDL_LOGE("I2C bus controller reset failed: %s", statusName(status));
+    return status;
 }
 
 bool I2cBus::isInitialized() const noexcept

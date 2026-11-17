@@ -1,0 +1,35 @@
+menu "Peripheral Drivers Library"
+
+config PDL_LOG_ENABLE
+    bool "Enable driver runtime logs"
+    default y
+    help
+        Enable runtime logs emitted by peripheral_drivers_lib. Each line uses
+        the format [file][line]+message.
+
+if PDL_LOG_ENABLE
+
+choice PDL_LOG_LEVEL_CHOICE
+    prompt "Driver runtime log level"
+    default PDL_LOG_LEVEL_INFO
+    help
+        Select the most verbose compiled log level. Error includes only E;
+        Warning includes E/W; Info includes E/W/I; Debug includes E/W/I/D.
+
+config PDL_LOG_LEVEL_ERROR
+    bool "Error"
+
+config PDL_LOG_LEVEL_WARNING
+    bool "Warning"
+
+config PDL_LOG_LEVEL_INFO
+    bool "Info"
+
+config PDL_LOG_LEVEL_DEBUG
+    bool "Debug"
+
+endchoice
+
+endif
+
+endmenu

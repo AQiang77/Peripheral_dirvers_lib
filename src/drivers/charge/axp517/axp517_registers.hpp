@@ -155,6 +155,18 @@
 #define AXP517_CHG_EN             (1U << 1)
 #define AXP517_MOD1_WD_EN         (1U << 0)
 
+// REG10H common configuration: VBUS/VSYS discharge controls.
+#define AXP517_VBUS_FORCE_DISCHARGE_EN (1U << 6)
+#define AXP517_VBUS_UVLO_DISCHARGE_EN  (1U << 5)
+#define AXP517_VSYS_OFF_DISCHARGE_EN   (1U << 4)
+#define AXP517_VBUS_DISCHARGE_CURRENT  (0x03U << 2)
+
+// AXP517 V1.0, section 6.16.2.30: bit 7 selects the output driver;
+// bit 6 enables register-controlled breathing when the mode is 011b.
+#define AXP517_CHGLED_OUTPUT_TYPE (1U << 7)
+#define AXP517_CHGLED_CFG_STATE   (0x07U << 3)
+#define AXP517_CHGLED_MODE        0x07U
+
 #define AXP517_ADC_VBUS_CURRENT_EN    (1U << 7)
 #define AXP517_ADC_BAT_DISCHARGE_EN   (1U << 6)
 #define AXP517_ADC_BAT_CHARGE_EN      (1U << 5)

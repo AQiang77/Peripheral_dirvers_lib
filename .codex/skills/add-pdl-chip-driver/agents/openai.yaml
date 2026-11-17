@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add PDL Chip Driver"
+  short_description: "Port new peripheral chips into PDL"
+  default_prompt: "Use $add-pdl-chip-driver to add a new peripheral chip driver to peripheral_drivers_lib with tests and ESP-IDF integration."
