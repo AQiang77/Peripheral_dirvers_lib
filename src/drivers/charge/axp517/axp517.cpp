@@ -183,6 +183,35 @@ namespace pdl::charge
             timeout_ms);
     }
 
+    Status Axp517::setRbfetForceEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status status = checkReady(timeout_ms);
+        if (isError(status))
+            return status;
+
+        return updateRegisterBits(
+            AXP517_REG_RBFET_CTRL,
+            AXP517_RBFET_FORCE_EN,
+            enabled ? AXP517_RBFET_FORCE_EN : 0U,
+            timeout_ms);
+    }
+
+    Status Axp517::readRbfetForceEnabled(bool &enabled, std::uint32_t timeout_ms) const
+    {
+        const Status status = checkReady(timeout_ms);
+        if (isError(status))
+            return status;
+
+        std::uint8_t rb_fet_control{};
+        const Status read_status = readRegister(
+            AXP517_REG_RBFET_CTRL, rb_fet_control, timeout_ms);
+        if (isError(read_status))
+            return read_status;
+
+        enabled = (rb_fet_control & AXP517_RBFET_FORCE_EN) != 0U;
+        return Status::ok;
+    }
+
     Status Axp517::configureDischarge(
         bool vbus_force,
         bool vbus_uvlo,
@@ -513,7 +542,7 @@ namespace pdl::charge
         if (isError(status))
             return status;
 
-        return writeRegister(AXP517_REG_ADC_EN, channels, timeout_ms);
+        return updateRegisterBits(AXP517_REG_ADC_EN, 0xFFU, channels, timeout_ms);
     }
 
     Status Axp517::setChargeVoltageMv(
@@ -699,7 +728,7 @@ namespace pdl::charge
 
         const std::uint8_t value = static_cast<std::uint8_t>(
             ((warning_percent - 5U) << 4U) | (shutdown_percent & 0x0FU));
-        return writeRegister(AXP517_REG_LOW_BAT_WARN, value, timeout_ms);
+        return updateRegisterBits(AXP517_REG_LOW_BAT_WARN, 0xFFU, value, timeout_ms);
     }
 
     Status Axp517::readPowerStatus(
