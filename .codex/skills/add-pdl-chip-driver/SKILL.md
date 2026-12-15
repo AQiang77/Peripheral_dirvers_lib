@@ -120,8 +120,13 @@ port/<platform>        native SDK handles and error translation
    wrapper. A normal chip driver should compile against PDL interfaces.
 3. Add Kconfig options only for compile-time library behavior. Do not put board
    wiring or product power policy in the library Kconfig.
-4. Update the component documentation with a minimal construction,
-   initialization, operation, error-checking, and teardown example.
+4. For every new chip driver or supported variant, update both
+   `PDL_ROOT/readme.md` (English) and `PDL_ROOT/readme_cn.md` (Simplified Chinese)
+   in the same change. Keep the two tables in sync. Include the category,
+   chip or family, interface, capabilities, and public header link. Update the
+   MCU support table when targets or hardware requirements change. Distinguish
+   confirmed targets from potential ports. Keep both root READMEs free of usage
+   examples.
 
 ## Test From Transactions Upward
 

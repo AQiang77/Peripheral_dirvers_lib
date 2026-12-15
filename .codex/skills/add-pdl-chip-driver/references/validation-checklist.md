@@ -18,6 +18,10 @@
 - [ ] Put public API, implementation, and private registers in their expected
       directories.
 - [ ] Add source files and only necessary dependencies to CMake.
+- [ ] Check that `PDL_ROOT/readme.md` (English) and `PDL_ROOT/readme_cn.md`
+      (Simplified Chinese) list the same drivers and variants, link to the
+      correct headers and reflect the same MCU and build constraints.
+      Keep usage examples out of both root READMEs.
 - [ ] Use existing `Status` and log facilities.
 
 ## API Behavior
