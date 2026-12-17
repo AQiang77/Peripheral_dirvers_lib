@@ -1,0 +1,94 @@
+#pragma once
+
+#include <cstdint>
+
+namespace pdl::charge::tg29_registers
+{
+inline constexpr std::uint8_t status0 = 0x00;
+inline constexpr std::uint8_t status1 = 0x01;
+inline constexpr std::uint8_t bc_detect = 0x05;
+inline constexpr std::uint8_t fault = 0x08;
+inline constexpr std::uint8_t module_enable0 = 0x0B;
+inline constexpr std::uint8_t discharge = 0x10;
+inline constexpr std::uint8_t thermal = 0x14;
+inline constexpr std::uint8_t vsys_min = 0x15;
+inline constexpr std::uint8_t vindpm = 0x16;
+inline constexpr std::uint8_t iindpm = 0x17;
+inline constexpr std::uint8_t gauge_reset = 0x18;
+inline constexpr std::uint8_t module_enable1 = 0x19;
+inline constexpr std::uint8_t watchdog = 0x1A;
+inline constexpr std::uint8_t low_battery = 0x1B;
+inline constexpr std::uint8_t gpo = 0x1C;
+inline constexpr std::uint8_t low_power = 0x1D;
+inline constexpr std::uint8_t boost = 0x1E;
+inline constexpr std::uint8_t pwron_status = 0x20;
+inline constexpr std::uint8_t pwroff_status = 0x21;
+inline constexpr std::uint8_t pwroff_enable = 0x22;
+inline constexpr std::uint8_t dcdc_fault_poweroff = 0x23;
+inline constexpr std::uint8_t vsys_poweroff = 0x24;
+inline constexpr std::uint8_t sleep = 0x25;
+inline constexpr std::uint8_t key_levels = 0x26;
+inline constexpr std::uint8_t soft_poweroff = 0x27;
+inline constexpr std::uint8_t irq_enable0 = 0x40;
+inline constexpr std::uint8_t irq_status0 = 0x48;
+inline constexpr std::uint8_t ts_config = 0x50;
+inline constexpr std::uint8_t ts_hys_low = 0x52;
+inline constexpr std::uint8_t ts_hys_high = 0x53;
+inline constexpr std::uint8_t ts_charge_low = 0x54;
+inline constexpr std::uint8_t ts_charge_high = 0x55;
+inline constexpr std::uint8_t ts_work_low = 0x56;
+inline constexpr std::uint8_t ts_work_high = 0x57;
+inline constexpr std::uint8_t jeita_enable = 0x58;
+inline constexpr std::uint8_t jeita_cool = 0x5A;
+inline constexpr std::uint8_t jeita_warm = 0x5B;
+inline constexpr std::uint8_t precharge = 0x61;
+inline constexpr std::uint8_t fast_charge = 0x62;
+inline constexpr std::uint8_t termination = 0x63;
+inline constexpr std::uint8_t charge_voltage = 0x64;
+inline constexpr std::uint8_t thermal_regulation = 0x65;
+inline constexpr std::uint8_t charge_timer = 0x67;
+inline constexpr std::uint8_t battery_detect = 0x68;
+inline constexpr std::uint8_t button_battery_voltage = 0x6A;
+inline constexpr std::uint8_t charge_led = 0x70;
+inline constexpr std::uint8_t dcdc_enable = 0x80;
+inline constexpr std::uint8_t dcdc_mode = 0x81;
+inline constexpr std::uint8_t dcdc_dvm = 0x82;
+inline constexpr std::uint8_t dcdc1_voltage = 0x83;
+inline constexpr std::uint8_t dcdc2_voltage = 0x84;
+inline constexpr std::uint8_t dcdc3_voltage = 0x85;
+inline constexpr std::uint8_t ldo_enable0 = 0x90;
+inline constexpr std::uint8_t ldo_enable1 = 0x91;
+inline constexpr std::uint8_t ldo_voltage0 = 0x93;
+inline constexpr std::uint8_t cpu_sldo_voltage = 0x9F;
+inline constexpr std::uint8_t gauge_control = 0xA2;
+inline constexpr std::uint8_t battery_percentage = 0xA4;
+inline constexpr std::uint8_t adc_enable = 0xC0;
+inline constexpr std::uint8_t battery_voltage = 0xC4;
+inline constexpr std::uint8_t vbus_voltage = 0xC6;
+inline constexpr std::uint8_t system_voltage = 0xC8;
+inline constexpr std::uint8_t adc_select = 0xCD;
+inline constexpr std::uint8_t adc_data = 0xCE;
+inline constexpr std::uint8_t typec_mode = 0xE3;
+
+inline constexpr std::uint8_t status0_vbus_good = 1U << 5U;
+inline constexpr std::uint8_t status0_batfet_on = 1U << 4U;
+inline constexpr std::uint8_t status0_battery_present = 1U << 3U;
+inline constexpr std::uint8_t status0_battery_active = 1U << 2U;
+inline constexpr std::uint8_t status0_thermal = 1U << 1U;
+inline constexpr std::uint8_t status0_current_limit = 1U << 0U;
+inline constexpr std::uint8_t module0_bc12 = 1U << 4U;
+inline constexpr std::uint8_t module0_typec = 1U << 3U;
+inline constexpr std::uint8_t module0_gauge = 1U << 2U;
+inline constexpr std::uint8_t module1_boost = 1U << 4U;
+inline constexpr std::uint8_t module1_button_battery = 1U << 3U;
+inline constexpr std::uint8_t module1_chgled = 1U << 2U;
+inline constexpr std::uint8_t module1_charger = 1U << 1U;
+inline constexpr std::uint8_t module1_watchdog = 1U << 0U;
+inline constexpr std::uint8_t adc_battery = 1U << 0U;
+inline constexpr std::uint8_t adc_ts = 1U << 1U;
+inline constexpr std::uint8_t adc_vbus = 1U << 2U;
+inline constexpr std::uint8_t adc_system = 1U << 3U;
+inline constexpr std::uint8_t adc_die = 1U << 4U;
+inline constexpr std::uint8_t adc_vmid = 1U << 6U;
+inline constexpr std::uint8_t adc_backup = 1U << 7U;
+}
