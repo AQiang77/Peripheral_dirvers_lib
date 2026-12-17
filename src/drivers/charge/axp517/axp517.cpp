@@ -1123,6 +1123,27 @@ namespace pdl::charge
         return Status::ok;
     }
 
+    Status Axp517::setPowerStatusAlertEnabled(
+        bool enabled,
+        std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        if (isError(ready))
+            return ready;
+
+        const Status mask_status = updateRegisterBits(
+            AXP517_REG_PD_ALERT_MASK_L,
+            1U << 1U,
+            enabled ? (1U << 1U) : 0U,
+            timeout_ms);
+        if (isError(mask_status))
+            return mask_status;
+
+        // PD_ALERT is RW1C. Clear a stale POWER_STATUS event after changing
+        // the mask so it cannot keep the shared IRQ asserted.
+        return writeRegister(AXP517_REG_PD_ALERT_L, 1U << 1U, timeout_ms);
+    }
+
     Status Axp517::enterShipMode(std::uint32_t timeout_ms) const
     {
         const Status status = checkReady(timeout_ms);

@@ -316,6 +316,11 @@ public:
     [[nodiscard]] Status clearInterrupts(
         std::uint32_t mask = 0xFFFFFFFFU,
         std::uint32_t timeout_ms = 100) const;
+    // Controls TCPC PD_ALERT POWER_STATUS (REGB0[1], mask REGB2[1]).
+    // Changing the mask also clears a pending POWER_STATUS alert.
+    [[nodiscard]] Status setPowerStatusAlertEnabled(
+        bool enabled,
+        std::uint32_t timeout_ms = 100) const;
 
     // Cuts off BATFET. The board may immediately power down.
     [[nodiscard]] Status enterShipMode(
