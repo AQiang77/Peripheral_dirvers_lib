@@ -155,6 +155,9 @@
 #define AXP517_CHG_EN             (1U << 1)
 #define AXP517_MOD1_WD_EN         (1U << 0)
 
+// REG13H RBFET control: bit 0 forces RBFET enable; bits 7:1 are reserved.
+#define AXP517_RBFET_FORCE_EN     (1U << 0)
+
 // REG10H common configuration: VBUS/VSYS discharge controls.
 #define AXP517_VBUS_FORCE_DISCHARGE_EN (1U << 6)
 #define AXP517_VBUS_UVLO_DISCHARGE_EN  (1U << 5)

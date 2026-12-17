@@ -161,6 +161,13 @@ public:
         bool enabled, std::uint32_t timeout_ms = 100) const;
     [[nodiscard]] Status setBoostEnabled(
         bool enabled, std::uint32_t timeout_ms = 100) const;
+    // Controls the force-enable bit in REG13H[0], preserving reserved bits.
+    // false disables forced enable; reads report this configuration bit,
+    // not the actual RBFET state. The output is unchanged on failure.
+    [[nodiscard]] Status setRbfetForceEnabled(
+        bool enabled, std::uint32_t timeout_ms = 100) const;
+    [[nodiscard]] Status readRbfetForceEnabled(
+        bool &enabled, std::uint32_t timeout_ms = 100) const;
     // Configure the VBUS/VSYS discharge paths. REG10H[3:2] selects
     // 0: 20 mA, 1: 10 mA, 2: 1 mA, 3: 50 uA (AXP517 V1.0 p31).
     [[nodiscard]] Status configureDischarge(
@@ -308,6 +315,11 @@ public:
         std::uint32_t timeout_ms = 100) const;
     [[nodiscard]] Status clearInterrupts(
         std::uint32_t mask = 0xFFFFFFFFU,
+        std::uint32_t timeout_ms = 100) const;
+    // Controls TCPC PD_ALERT POWER_STATUS (REGB0[1], mask REGB2[1]).
+    // Changing the mask also clears a pending POWER_STATUS alert.
+    [[nodiscard]] Status setPowerStatusAlertEnabled(
+        bool enabled,
         std::uint32_t timeout_ms = 100) const;
 
     // Cuts off BATFET. The board may immediately power down.
