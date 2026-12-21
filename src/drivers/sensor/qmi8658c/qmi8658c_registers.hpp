@@ -39,11 +39,19 @@ inline constexpr std::uint8_t reset_result = 0x4D;
 inline constexpr std::uint8_t reset = 0x60;
 
 inline constexpr std::uint8_t control_1_oscillator_disable = 0x01;
-inline constexpr std::uint8_t control_1_initialization_mask = 0x61;
-inline constexpr std::uint8_t control_1_initialization_value = 0x40;
+inline constexpr std::uint8_t control_1_address_auto_increment = 0x40;
+inline constexpr std::uint8_t control_1_int2_enable = 0x10;
+inline constexpr std::uint8_t control_1_initialization_mask =
+    control_1_address_auto_increment | control_1_int2_enable |
+    control_1_oscillator_disable;
+inline constexpr std::uint8_t control_1_initialization_value =
+    control_1_address_auto_increment | control_1_int2_enable;
 inline constexpr std::uint8_t control_2_config_mask = 0x7F;
 inline constexpr std::uint8_t control_3_config_mask = 0x7F;
 inline constexpr std::uint8_t control_7_mode_mask = 0x03;
+inline constexpr std::uint8_t control_7_sync_sample = 0x80;
+inline constexpr std::uint8_t control_7_config_mask =
+    control_7_mode_mask | control_7_sync_sample;
 inline constexpr std::uint8_t status_0_accelerometer_ready = 0x01;
 inline constexpr std::uint8_t status_0_gyroscope_ready = 0x02;
 inline constexpr std::uint8_t reset_command = 0xB0;

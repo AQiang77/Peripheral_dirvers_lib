@@ -14,10 +14,11 @@ the panel's MADCTL orientation and the BSP's coordinate mapping instead.
 
 The supplied source provides no display-ID value or verified data-sheet
 revision, so initialization does not perform an invented ID check. The
-`co5300DefaultInitSequence()` table is copied from `D:/Downloads/esp_lcd_co5300.c`:
-it programs a 16-bit format, a 410 x 502 address range (columns 22..431 and
-rows 0..501), and brightness/contrast defaults. Treat it as a module profile;
-provide another sequence for a different panel. Power, backlight, SPI bus,
+`co5300DefaultInitSequence()` table follows the supplied SiFli `co5300.c`
+password, SPI, pixel-format, tearing, brightness, and sleep/display-on
+sequence. For this board it programs a 480 x 480 active window at columns
+0..479 and rows 0..479. Treat it as a module profile and provide another
+sequence for a different panel. Power, backlight, SPI bus,
 QSPI GPIOs, reset ownership, and the framebuffer lifetime remain with the BSP.
 
 Reset and initialization are separate calls:
@@ -36,3 +37,7 @@ ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
 Delete the panel before deleting its IO handle or SPI bus. No unit-test harness
 or CO5300 hardware was present in this checkout; validation is limited to
 cross-compiling the new sources with the project's ESP-IDF compile flags.
+
+# NOTE
+- Flashing co5300 in single-line mode may cause the screen to display abnormally. Currently, flashing in 4-line mode allows normal display.
+- co5300单行刷写可能导致屏幕不能正常显示，目前使用4行刷写可以正常显示;

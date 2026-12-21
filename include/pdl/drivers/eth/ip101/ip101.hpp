@@ -1,6 +1,14 @@
 #pragma once
 
-#include <esp_eth_phy.h>
+#if defined(__has_include)
+#  if __has_include(<esp_eth_phy_ip101.h>)
+#    include <esp_eth_phy_ip101.h>
+#  else
+#    include <esp_eth_phy.h>
+#  endif
+#else
+#  include <esp_eth_phy.h>
+#endif
 
 namespace pdl::eth
 {

@@ -324,7 +324,7 @@ Status Qmi8658c::configure(
 
     status = updateRegisterBits(
         reg::control_7,
-        reg::control_7_mode_mask,
+        reg::control_7_config_mask,
         static_cast<std::uint8_t>(config.mode),
         timeout_ms);
     if (isOk(status))
@@ -349,7 +349,7 @@ Status Qmi8658c::setPowerEnabled(bool enabled, std::uint32_t timeout_ms)
             return status;
         status = updateRegisterBits(
             reg::control_7,
-            reg::control_7_mode_mask,
+            reg::control_7_config_mask,
             static_cast<std::uint8_t>(config_.mode),
             timeout_ms);
         if (isOk(status))

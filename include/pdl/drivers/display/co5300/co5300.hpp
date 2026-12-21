@@ -16,8 +16,8 @@ struct Co5300Config
     Co5300InitSequence init_sequence{};
     gpio_num_t reset_gpio{GPIO_NUM_NC};
     lcd_rgb_element_order_t color_order{LCD_RGB_ELEMENT_ORDER_RGB};
-    // Supported panel input formats are RGB565 (16) and RGB666 (18).
-    // RGB666 transfers use three bytes per pixel on the SPI wire.
+    // Supported panel input formats are RGB565 (16), RGB666 (18), and RGB888
+    // (24). RGB666 and RGB888 transfers use three bytes per pixel on the SPI wire.
     std::uint8_t bits_per_pixel{16};
     bool reset_active_high{};
 };
@@ -31,4 +31,16 @@ struct Co5300Config
     esp_lcd_panel_io_handle_t io,
     const Co5300Config &config,
     esp_lcd_panel_handle_t *out_panel);
+
+/// Read the three-byte DCS display ID (command 0x04) from a CO5300 panel.
+/// The panel must be reset and the panel IO must remain owned by the caller.
+[[nodiscard]] esp_err_t readCo5300Id(
+    esp_lcd_panel_io_handle_t io,
+    std::uint32_t &id);
+
+/// Set the CO5300 hardware brightness register (DCS command 0x51).
+/// The percentage is converted to the controller's 8-bit range 0..255.
+[[nodiscard]] esp_err_t setCo5300Brightness(
+    esp_lcd_panel_handle_t panel,
+    std::uint8_t brightness_percent);
 }

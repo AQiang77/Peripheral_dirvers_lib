@@ -1,8 +1,8 @@
 menu "Peripheral Drivers Library"
 
 config PDL_LOG_ENABLE
-    bool "Enable driver runtime logs"
-    default y
+    bool
+    default n
     help
         Enable runtime logs emitted by peripheral_drivers_lib. Each line uses
         the format [file][line]+message.
@@ -10,26 +10,165 @@ config PDL_LOG_ENABLE
 if PDL_LOG_ENABLE
 
 choice PDL_LOG_LEVEL_CHOICE
-    prompt "Driver runtime log level"
     default PDL_LOG_LEVEL_INFO
     help
         Select the most verbose compiled log level. Error includes only E;
         Warning includes E/W; Info includes E/W/I; Debug includes E/W/I/D.
 
 config PDL_LOG_LEVEL_ERROR
-    bool "Error"
+    bool
 
 config PDL_LOG_LEVEL_WARNING
-    bool "Warning"
+    bool
 
 config PDL_LOG_LEVEL_INFO
-    bool "Info"
+    bool
 
 config PDL_LOG_LEVEL_DEBUG
-    bool "Debug"
+    bool
 
 endchoice
 
 endif
+
+menu "Driver selection"
+
+menu "Audio drivers"
+
+config PDL_DRIVER_AUDIO_ES7210
+    bool
+    default n
+
+config PDL_DRIVER_AUDIO_ES8311
+    bool
+    default n
+
+config PDL_DRIVER_AUDIO_ES8389
+    bool
+    default n
+
+endmenu
+
+menu "Camera drivers"
+
+config PDL_DRIVER_CAMERA_OV2710
+    bool
+    default n
+
+endmenu
+
+menu "Charge management drivers"
+
+config PDL_DRIVER_CHARGE_AXP517
+    bool
+    default n
+
+config PDL_DRIVER_CHARGE_TG29
+    bool
+    default n
+
+endmenu
+
+menu "Display drivers"
+
+config PDL_DRIVER_DISPLAY_CO5300
+    bool
+    default n
+
+config PDL_DRIVER_DISPLAY_JD9365
+    bool
+    depends on SOC_MIPI_DSI_SUPPORTED
+    default n
+
+config PDL_DRIVER_DISPLAY_JD9365DA
+    bool
+    depends on SOC_MIPI_DSI_SUPPORTED
+    default n
+
+config PDL_DRIVER_DISPLAY_ILI9882
+    bool
+    depends on SOC_MIPI_DSI_SUPPORTED
+    default n
+
+config PDL_DRIVER_DISPLAY_ST7796
+    bool
+    depends on SOC_MIPI_DSI_SUPPORTED
+    default n
+
+endmenu
+
+menu "Ethernet drivers"
+
+config PDL_DRIVER_ETH_IP101
+    bool "IP101 Ethernet PHY driver"
+    default n
+
+endmenu
+
+menu "GPIO expander drivers"
+
+config PDL_DRIVER_EXPAND_IO_XL9555
+    bool
+    default n
+
+endmenu
+
+menu "GPS drivers"
+
+config PDL_DRIVER_GPS_L76K
+    bool
+    default n
+
+endmenu
+
+menu "Motor drivers"
+
+config PDL_DRIVER_MOTOR_DRV2605
+    bool
+    default n
+
+endmenu
+
+menu "Power management drivers"
+
+config PDL_DRIVER_POWER_SGM38121
+    bool
+    default n
+
+endmenu
+
+menu "Sensor drivers"
+
+config PDL_DRIVER_SENSOR_QMI8658C
+    bool
+    default n
+
+config PDL_DRIVER_SENSOR_QMC6309
+    bool
+    default n
+
+endmenu
+
+menu "Touch drivers"
+
+config PDL_DRIVER_TOUCH_GT911
+    bool
+    default n
+
+config PDL_DRIVER_TOUCH_HYN_CHIP
+    bool
+    default n
+
+config PDL_DRIVER_TOUCH_ILI9882
+    bool
+    default n
+
+config PDL_DRIVER_TOUCH_JADARD
+    bool
+    default n
+
+endmenu
+
+endmenu
 
 endmenu
