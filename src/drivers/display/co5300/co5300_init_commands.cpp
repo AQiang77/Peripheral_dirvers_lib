@@ -21,6 +21,9 @@ constexpr Co5300InitCommand kDefaultCommands[]{
     {0xF4, {0xA5}, 1, 0},
     {0xF5, {0xA5}, 1, 0},
     {0xFE, {0x00}, 1, 0},
+    // The panel module is wired BGR. The wrapper replaces this command's
+    // BGR bit from Co5300Config::color_order.
+    {0x36, {0x00}, 1, 0},
     {0xC4, {0x80}, 1, 0},
     {0x3A, {0x55}, 1, 0},
     {0x35, {0x00}, 1, 0},

@@ -55,6 +55,107 @@ namespace pdl::charge
         mv_2600 = 0, mv_2700, mv_2800, mv_2900, mv_3000, mv_3100, mv_3200, mv_3300,
     };
 
+    enum class Tg29BatteryCurrentDirection : std::uint8_t
+    {
+        standby,
+        charging,
+        discharging,
+        unknown,
+    };
+
+    enum class Tg29ChargeState : std::uint8_t
+    {
+        trickle,
+        precharge,
+        constant_current,
+        constant_voltage,
+        complete,
+        not_charging,
+        unknown,
+    };
+
+    enum class Tg29ChargeVoltage : std::uint8_t
+    {
+        mv_4000,
+        mv_4100,
+        mv_4200,
+        mv_4350,
+        mv_4400,
+        mv_5000 = 7,
+    };
+
+    enum class Tg29ThermalRegulationLevel : std::uint8_t { c_60, c_80, c_100, c_120 };
+    enum class Tg29PrechargeSafetyTimer : std::uint8_t
+    {
+        minutes_40,
+        minutes_50,
+        minutes_60,
+        minutes_70,
+    };
+    enum class Tg29FastChargeSafetyTimer : std::uint8_t
+    {
+        hours_5,
+        hours_8,
+        hours_12,
+        hours_20,
+    };
+
+    enum class Tg29BcDetectResult : std::uint8_t
+    {
+        unknown,
+        sdp,
+        cdp,
+        dcp,
+    };
+
+    enum class Tg29JeitaCurrentRatio : std::uint8_t
+    {
+        percent_100,
+        percent_50,
+        percent_25,
+    };
+
+    enum class Tg29BoostDisableThreshold : std::uint8_t
+    {
+        mv_2400,
+        mv_2600,
+        mv_2800,
+        mv_3000,
+    };
+
+    enum class Tg29BoostCurrentLimit : std::uint8_t
+    {
+        ma_500,
+        ma_900,
+        ma_1500,
+        disabled,
+    };
+
+    enum class Tg29ChargeLedMode : std::uint8_t
+    {
+        type_a,
+        type_b,
+        charger_breathing,
+        register_breathing,
+        register_controlled = 6,
+    };
+
+    enum class Tg29ChargeLedOutput : std::uint8_t
+    {
+        high_impedance,
+        low_high_25_percent_1hz,
+        low_high_25_percent_4hz,
+        low,
+    };
+
+    enum class Tg29PowerOnSequence : std::uint8_t
+    {
+        sequence_0,
+        sequence_1,
+        sequence_2,
+        disabled,
+    };
+
     enum class Tg29ThermalShutdownLevel : std::uint8_t
     {
         c_115 = 0,
@@ -67,7 +168,18 @@ namespace pdl::charge
         std::uint8_t raw_status0{};
         std::uint8_t raw_status1{};
         bool vbus_good{};
+        bool batfet_open{};
+        // Compatibility alias. The datasheet names this bit BATFET state,
+        // where one means open.
+        bool batfet_on{};
+        bool battery_present{};
+        bool battery_active{};
+        bool thermal_regulation{};
+        bool current_limited{};
+        bool input_voltage_limited{};
         bool system_on{};
+        Tg29BatteryCurrentDirection battery_current_direction{Tg29BatteryCurrentDirection::unknown};
+        Tg29ChargeState charge_state{Tg29ChargeState::unknown};
     };
 
     struct Tg29FaultStatus
@@ -76,6 +188,29 @@ namespace pdl::charge
         bool vbus_over_voltage{};
         bool dcdc_over_voltage{};
         bool vsys_over_voltage{};
+        bool battery_under_voltage{};
+        bool battery_over_temperature{};
+        bool battery_under_temperature{};
+    };
+
+    struct Tg29ChargeSettings
+    {
+        bool charger_enabled{};
+        std::uint16_t charge_current_ma{};
+        std::uint16_t precharge_current_ma{};
+        std::uint16_t termination_current_ma{};
+        bool termination_enabled{};
+        bool termination_during_dpm_enabled{};
+        Tg29ChargeVoltage charge_voltage{Tg29ChargeVoltage::mv_4200};
+        Tg29ThermalRegulationLevel thermal_regulation{Tg29ThermalRegulationLevel::c_100};
+        bool precharge_timer_enabled{};
+        Tg29PrechargeSafetyTimer precharge_timer{Tg29PrechargeSafetyTimer::minutes_50};
+        bool fast_charge_timer_enabled{};
+        Tg29FastChargeSafetyTimer fast_charge_timer{Tg29FastChargeSafetyTimer::hours_12};
+        bool safety_timer_slow_during_dpm{};
+        bool battery_detection_enabled{};
+        bool battery_temperature_monitoring_enabled{};
+        bool jeita_enabled{};
     };
 
     struct Tg29PowerOnCause
@@ -104,6 +239,15 @@ namespace pdl::charge
         // TG29 V1.0 specifies a 7-bit TWSI address of 0x34.
         static constexpr std::uint16_t defaultI2cAddress = 0x34;
         static constexpr std::uint32_t defaultI2cFrequencyHz = 400000;
+        // The charger data sheet defines DCDC1..DCDC3. dcdc4 remains in the
+        // enum for source compatibility with the older DCDC-only data sheet,
+        // but returns Status::unsupported on this driver.
+        static constexpr bool chargerDatasheetHasDcdc4 = false;
+
+        // TG29's backup-button-battery charger is a fixed 100 uA linear charger.
+        // Only the charger enable bit and termination voltage are configurable.
+        static constexpr std::uint16_t backupBatteryChargeCurrentUa = 100U;
+        static constexpr std::uint8_t faultAll = 0x3FU;
 
         static constexpr std::uint8_t adcBatteryVoltage = 1U << 0U;
         static constexpr std::uint8_t adcTsVoltage = 1U << 1U;
@@ -132,6 +276,44 @@ namespace pdl::charge
         static constexpr std::uint32_t irqDieOverTemperature = 1U << 18U;
         // Valid bits in 0x40..0x44 / 0x48..0x4C, excluding reserved bits.
         static constexpr std::uint64_t irqAll = 0x60DFFFFFD7ULL;
+        static constexpr std::uint64_t irqBoostOverVoltage = 1ULL << 2U;
+        static constexpr std::uint64_t irqVbusInsert = 1ULL << 15U;
+        static constexpr std::uint64_t irqVbusRemove = 1ULL << 14U;
+        static constexpr std::uint64_t irqBatteryInsert = 1ULL << 13U;
+        static constexpr std::uint64_t irqBatteryRemove = 1ULL << 12U;
+        static constexpr std::uint64_t irqBatfetOverCurrent = 1ULL << 21U;
+        static constexpr std::uint64_t irqChargeDone = 1ULL << 20U;
+        static constexpr std::uint64_t irqChargeStart = 1ULL << 19U;
+        static constexpr std::uint64_t irqChargeSafetyTimerExpire = 1ULL << 17U;
+        static constexpr std::uint64_t irqBatteryOverVoltage = 1ULL << 16U;
+        static constexpr std::uint64_t irqBc12DetectFinished = 1ULL << 31U;
+        static constexpr std::uint64_t irqBc12ResultChange = 1ULL << 30U;
+        static constexpr std::uint64_t irqBatteryChargeOverTemperature = 1ULL << 27U;
+        static constexpr std::uint64_t irqBatteryChargeUnderTemperature = 1ULL << 26U;
+        static constexpr std::uint64_t irqBatteryTemperatureQuit = 1ULL << 28U;
+        static constexpr std::uint64_t irqBatteryWorkOverTemperature = 1ULL << 25U;
+        static constexpr std::uint64_t irqBatteryWorkUnderTemperature = 1ULL << 24U;
+        static constexpr std::uint64_t irqTypeCDeviceRemoved = 1ULL << 38U;
+        static constexpr std::uint64_t irqTypeCDetectFinished = 1ULL << 37U;
+
+        static constexpr std::uint32_t autoSleepDcdc1 = 1U << 0U;
+        static constexpr std::uint32_t autoSleepDcdc2 = 1U << 1U;
+        static constexpr std::uint32_t autoSleepDcdc3 = 1U << 2U;
+        static constexpr std::uint32_t autoSleepAldo1 = 1U << 4U;
+        static constexpr std::uint32_t autoSleepAldo2 = 1U << 5U;
+        static constexpr std::uint32_t autoSleepAldo3 = 1U << 6U;
+        static constexpr std::uint32_t autoSleepAldo4 = 1U << 7U;
+        static constexpr std::uint32_t autoSleepBldo1 = 1U << 8U;
+        static constexpr std::uint32_t autoSleepBldo2 = 1U << 9U;
+        static constexpr std::uint32_t autoSleepBldo3 = 1U << 10U;
+        static constexpr std::uint32_t autoSleepBldo4 = 1U << 11U;
+        static constexpr std::uint32_t autoSleepCldo1 = 1U << 12U;
+        static constexpr std::uint32_t autoSleepCldo2 = 1U << 13U;
+        static constexpr std::uint32_t autoSleepCldo3 = 1U << 14U;
+        static constexpr std::uint32_t autoSleepCldo4 = 1U << 15U;
+        static constexpr std::uint32_t autoSleepCpuSldo = 1U << 16U;
+        static constexpr std::uint32_t autoSleepGreenMode = 1U << 17U;
+        static constexpr std::uint32_t autoSleepAll = 0x3FFF7U;
 
         explicit Tg29(I2cDevice &device) noexcept;
 
@@ -145,10 +327,108 @@ namespace pdl::charge
         [[nodiscard]] Status setFuelGaugeThresholds(std::uint8_t warning_percent,
                                                     std::uint8_t shutdown_percent,
                                                     std::uint32_t timeout_ms = 100) const;
+        /// Enable the fixed 100 uA backup-button-battery linear charger.
         [[nodiscard]] Status setBackupBatteryChargingEnabled(bool enabled,
                                                               std::uint32_t timeout_ms = 100) const;
+        /// Configure the backup-button-battery charge termination voltage.
         [[nodiscard]] Status setBackupBatteryTerminationVoltage(
             Tg29BackupBatteryTerminationVoltage voltage, std::uint32_t timeout_ms = 100) const;
+
+        [[nodiscard]] Status setChargerEnabled(bool enabled, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setChargeCurrentMa(std::uint16_t milliamps,
+                                                std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setPrechargeCurrentMa(std::uint16_t milliamps,
+                                                   std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setTerminationCurrentMa(std::uint16_t milliamps,
+                                                     std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setChargeTerminationEnabled(bool enabled,
+                                                         std::uint32_t timeout_ms = 100) const;
+        /// Keep current termination active while DPM or thermal regulation is active.
+        [[nodiscard]] Status setChargeTerminationDuringDpmEnabled(
+            bool enabled, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setChargeVoltage(Tg29ChargeVoltage voltage,
+                                              std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setThermalRegulationLevel(Tg29ThermalRegulationLevel level,
+                                                       std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setPrechargeSafetyTimerEnabled(bool enabled,
+                                                            std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setPrechargeSafetyTimer(Tg29PrechargeSafetyTimer timer,
+                                                     std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setFastChargeSafetyTimerEnabled(bool enabled,
+                                                             std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setFastChargeSafetyTimer(Tg29FastChargeSafetyTimer timer,
+                                                      std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setSafetyTimerSlowDuringDpm(bool enabled,
+                                                         std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setBatteryDetectionEnabled(bool enabled,
+                                                        std::uint32_t timeout_ms = 100) const;
+        /// Select TS as the battery-temperature input used by the charger.
+        [[nodiscard]] Status setBatteryTemperatureMonitoringEnabled(
+            bool enabled, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setJeitaEnabled(bool enabled, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setInputVoltageLimitMv(std::uint16_t millivolts,
+                                                    std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setInputCurrentLimitMa(std::uint16_t milliamps,
+                                                    std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status readInputVoltageLimitMv(std::uint16_t &millivolts,
+                                                     std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status readInputCurrentLimitMa(std::uint16_t &milliamps,
+                                                     std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status readChargeSettings(Tg29ChargeSettings &settings,
+                                                std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setTsLowToNormalHysteresisMv(std::uint16_t millivolts,
+                                                         std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setTsHighToNormalHysteresisMv(std::uint16_t millivolts,
+                                                          std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setTsChargeLowTemperatureThresholdMv(
+            std::uint16_t millivolts, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setTsChargeHighTemperatureThresholdMv(
+            std::uint16_t millivolts, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setTsWorkLowTemperatureThresholdMv(
+            std::uint16_t millivolts, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setTsWorkHighTemperatureThresholdMv(
+            std::uint16_t millivolts, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setJeitaCoolCurrentRatio(Tg29JeitaCurrentRatio ratio,
+                                                      std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setJeitaWarmCurrentRatio(Tg29JeitaCurrentRatio ratio,
+                                                      std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setJeitaCoolTemperatureMv(std::uint16_t millivolts,
+                                                       std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setJeitaWarmTemperatureMv(std::uint16_t millivolts,
+                                                       std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setBc12DetectionEnabled(bool enabled,
+                                                     std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status readBc12DetectionResult(Tg29BcDetectResult &result,
+                                                     std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setBoostEnabled(bool enabled, std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setBoostVoltageMv(std::uint16_t millivolts,
+                                               std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setBoostDisableThreshold(Tg29BoostDisableThreshold threshold,
+                                                      std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setBoostCurrentLimit(Tg29BoostCurrentLimit limit,
+                                                  std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setGreenModeEnabled(bool enabled,
+                                                 std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setAutoSleepEnabled(bool enabled,
+                                                 std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setAutoSleepRailMap(std::uint32_t rail_mask,
+                                                 std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setFastPowerOnEnabled(bool enabled,
+                                                   std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setFastWakeupEnabled(bool enabled,
+                                                  std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setFastPowerOnSequence(Tg29Dcdc dcdc,
+                                                    Tg29PowerOnSequence sequence,
+                                                    std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setFastPowerOnSequence(Tg29Ldo ldo,
+                                                    Tg29PowerOnSequence sequence,
+                                                    std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setChargeLedMode(Tg29ChargeLedMode mode,
+                                              std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setChargeLedOutput(Tg29ChargeLedOutput output,
+                                                std::uint32_t timeout_ms = 100) const;
+        [[nodiscard]] Status setChargeLedBreathingEnabled(bool enabled,
+                                                          std::uint32_t timeout_ms = 100) const;
 
         [[nodiscard]] Status setDcdcEnabled(Tg29Dcdc dcdc, bool enabled,
                                             std::uint32_t timeout_ms = 100) const;
@@ -231,7 +511,7 @@ namespace pdl::charge
                                              std::uint32_t timeout_ms = 100) const;
         [[nodiscard]] Status readFaultStatus(Tg29FaultStatus &status,
                                               std::uint32_t timeout_ms = 100) const;
-        [[nodiscard]] Status clearFaults(std::uint8_t mask = 0x38U,
+        [[nodiscard]] Status clearFaults(std::uint8_t mask = faultAll,
                                          std::uint32_t timeout_ms = 100) const;
         [[nodiscard]] Status readBatteryPercentage(std::uint8_t &percent,
                                                    std::uint32_t timeout_ms = 100) const;

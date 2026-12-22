@@ -175,8 +175,510 @@ namespace pdl::charge
         return isError(ready) ? ready : updateRegisterBits(reg::button_battery_voltage, 0x07U, static_cast<std::uint8_t>(voltage), timeout_ms);
     }
 
+    Status Tg29::setChargerEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::module_enable1, reg::module1_charge, enabled ? reg::module1_charge : 0U, timeout_ms);
+    }
+
+    Status Tg29::setChargeCurrentMa(std::uint16_t milliamps, std::uint32_t timeout_ms) const
+    {
+        if (milliamps > 3008U || (milliamps % 64U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_current, 0x3FU, static_cast<std::uint8_t>(milliamps / 64U), timeout_ms);
+    }
+
+    Status Tg29::setPrechargeCurrentMa(std::uint16_t milliamps, std::uint32_t timeout_ms) const
+    {
+        if (milliamps > 960U || (milliamps % 64U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::precharge_current, 0x0FU, static_cast<std::uint8_t>(milliamps / 64U), timeout_ms);
+    }
+
+    Status Tg29::setTerminationCurrentMa(std::uint16_t milliamps, std::uint32_t timeout_ms) const
+    {
+        if (milliamps > 960U || (milliamps % 64U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::termination_current, 0x0FU, static_cast<std::uint8_t>(milliamps / 64U), timeout_ms);
+    }
+
+    Status Tg29::setChargeTerminationEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::termination_current, 1U << 4U, enabled ? (1U << 4U) : 0U, timeout_ms);
+    }
+
+    Status Tg29::setChargeTerminationDuringDpmEnabled(bool enabled,
+                                                      std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        // REG63[5] is named "DPM to disable charger terminal". Zero keeps
+        // termination active while DPM or thermal regulation is in effect.
+        return isError(ready) ? ready : updateRegisterBits(reg::termination_current, 1U << 5U, enabled ? 0U : (1U << 5U), timeout_ms);
+    }
+
+    Status Tg29::setChargeVoltage(Tg29ChargeVoltage voltage, std::uint32_t timeout_ms) const
+    {
+        const auto code = static_cast<std::uint8_t>(voltage);
+        if (code > 7U || code == 5U || code == 6U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_voltage, 0x07U, code, timeout_ms);
+    }
+
+    Status Tg29::setThermalRegulationLevel(Tg29ThermalRegulationLevel level,
+                                           std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(level) > 3U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::thermal_regulation, 0x03U, static_cast<std::uint8_t>(level), timeout_ms);
+    }
+
+    Status Tg29::setPrechargeSafetyTimerEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_timer, 1U << 2U, enabled ? (1U << 2U) : 0U, timeout_ms);
+    }
+
+    Status Tg29::setPrechargeSafetyTimer(Tg29PrechargeSafetyTimer timer,
+                                         std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(timer) > 3U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_timer, 0x03U, static_cast<std::uint8_t>(timer), timeout_ms);
+    }
+
+    Status Tg29::setFastChargeSafetyTimerEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_timer, 1U << 6U, enabled ? (1U << 6U) : 0U, timeout_ms);
+    }
+
+    Status Tg29::setFastChargeSafetyTimer(Tg29FastChargeSafetyTimer timer,
+                                          std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(timer) > 3U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_timer, 0x30U, static_cast<std::uint8_t>(timer) << 4U, timeout_ms);
+    }
+
+    Status Tg29::setSafetyTimerSlowDuringDpm(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_timer, 1U << 7U, enabled ? (1U << 7U) : 0U, timeout_ms);
+    }
+
+    Status Tg29::setBatteryDetectionEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::battery_detection, 1U, enabled ? 1U : 0U, timeout_ms);
+    }
+
+    Status Tg29::setBatteryTemperatureMonitoringEnabled(bool enabled,
+                                                        std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+                                            // REG50[4]=0 selects TS as the battery-temperature input. A one
+                                            // selects an external fixed input that does not affect charging.
+                                            reg::ts_config, 1U << 4U, enabled ? 0U : (1U << 4U), timeout_ms);
+    }
+
+    Status Tg29::setJeitaEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::jeita_enable, 1U, enabled ? 1U : 0U, timeout_ms);
+    }
+
+    Status Tg29::setInputVoltageLimitMv(std::uint16_t millivolts,
+                                        std::uint32_t timeout_ms) const
+    {
+        if (millivolts < 3880U || millivolts > 5080U || ((millivolts - 3880U) % 80U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::input_voltage_limit, 0x0FU,
+            static_cast<std::uint8_t>((millivolts - 3880U) / 80U), timeout_ms);
+    }
+
+    Status Tg29::setInputCurrentLimitMa(std::uint16_t milliamps,
+                                        std::uint32_t timeout_ms) const
+    {
+        if (milliamps < 100U || milliamps > 3250U || ((milliamps - 100U) % 50U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::input_current_limit, 0x3FU,
+            static_cast<std::uint8_t>((milliamps - 100U) / 50U), timeout_ms);
+    }
+
+    Status Tg29::readInputVoltageLimitMv(std::uint16_t &millivolts,
+                                         std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        if (isError(ready))
+            return ready;
+        std::uint8_t value{};
+        const Status result = readRegister(reg::input_voltage_limit, value, timeout_ms);
+        if (isError(result))
+            return result;
+        millivolts = static_cast<std::uint16_t>(3880U + (value & 0x0FU) * 80U);
+        return Status::ok;
+    }
+
+    Status Tg29::readInputCurrentLimitMa(std::uint16_t &milliamps,
+                                         std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        if (isError(ready))
+            return ready;
+        std::uint8_t value{};
+        const Status result = readRegister(reg::input_current_limit, value, timeout_ms);
+        if (isError(result))
+            return result;
+        milliamps = static_cast<std::uint16_t>(100U + (value & 0x3FU) * 50U);
+        return Status::ok;
+    }
+
+    Status Tg29::readChargeSettings(Tg29ChargeSettings &settings,
+                                    std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        if (isError(ready))
+            return ready;
+        std::uint8_t enable{}, precharge{}, charge{}, termination{}, voltage{};
+        std::uint8_t thermal{}, timer{}, detection{}, ts{}, jeita{};
+        const std::uint8_t addresses[] = {
+            reg::module_enable1, reg::precharge_current, reg::charge_current,
+            reg::termination_current, reg::charge_voltage, reg::thermal_regulation,
+            reg::charge_timer, reg::battery_detection, reg::ts_config, reg::jeita_enable,
+        };
+        std::uint8_t *values[] = {&enable, &precharge, &charge, &termination, &voltage,
+                                  &thermal, &timer, &detection, &ts, &jeita};
+        for (std::size_t index = 0; index < sizeof(addresses); ++index)
+        {
+            const Status result = readRegister(addresses[index], *values[index], timeout_ms);
+            if (isError(result))
+                return result;
+        }
+        Tg29ChargeSettings value{};
+        value.charger_enabled = (enable & reg::module1_charge) != 0U;
+        value.charge_current_ma = static_cast<std::uint16_t>(charge & 0x3FU) * 64U;
+        value.precharge_current_ma = static_cast<std::uint16_t>(precharge & 0x0FU) * 64U;
+        value.termination_current_ma = static_cast<std::uint16_t>(termination & 0x0FU) * 64U;
+        value.termination_enabled = (termination & (1U << 4U)) != 0U;
+        value.termination_during_dpm_enabled = (termination & (1U << 5U)) == 0U;
+        switch (voltage & 0x07U)
+        {
+        case 0U: value.charge_voltage = Tg29ChargeVoltage::mv_4000; break;
+        case 1U: value.charge_voltage = Tg29ChargeVoltage::mv_4100; break;
+        case 2U: value.charge_voltage = Tg29ChargeVoltage::mv_4200; break;
+        case 3U: value.charge_voltage = Tg29ChargeVoltage::mv_4350; break;
+        case 4U: value.charge_voltage = Tg29ChargeVoltage::mv_4400; break;
+        case 7U: value.charge_voltage = Tg29ChargeVoltage::mv_5000; break;
+        default: return Status::invalid_data;
+        }
+        value.thermal_regulation = static_cast<Tg29ThermalRegulationLevel>(thermal & 0x03U);
+        value.precharge_timer_enabled = (timer & (1U << 2U)) != 0U;
+        value.precharge_timer = static_cast<Tg29PrechargeSafetyTimer>(timer & 0x03U);
+        value.fast_charge_timer_enabled = (timer & (1U << 6U)) != 0U;
+        value.fast_charge_timer = static_cast<Tg29FastChargeSafetyTimer>((timer >> 4U) & 0x03U);
+        value.safety_timer_slow_during_dpm = (timer & (1U << 7U)) != 0U;
+        value.battery_detection_enabled = (detection & 1U) != 0U;
+        value.battery_temperature_monitoring_enabled = (ts & (1U << 4U)) == 0U;
+        value.jeita_enabled = (jeita & 1U) != 0U;
+        settings = value;
+        return Status::ok;
+    }
+
+    Status Tg29::setTsLowToNormalHysteresisMv(std::uint16_t millivolts,
+                                              std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 4080U || (millivolts % 16U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::ts_hys_l2h, static_cast<std::uint8_t>(millivolts / 16U), timeout_ms);
+    }
+
+    Status Tg29::setTsHighToNormalHysteresisMv(std::uint16_t millivolts,
+                                               std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 1020U || (millivolts % 4U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::ts_hys_h2l, static_cast<std::uint8_t>(millivolts / 4U), timeout_ms);
+    }
+
+    Status Tg29::setTsChargeLowTemperatureThresholdMv(std::uint16_t millivolts,
+                                                      std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 8160U || (millivolts % 32U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::ts_vltf_chg, static_cast<std::uint8_t>(millivolts / 32U), timeout_ms);
+    }
+
+    Status Tg29::setTsChargeHighTemperatureThresholdMv(std::uint16_t millivolts,
+                                                       std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 510U || (millivolts % 2U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::ts_vhtf_chg, static_cast<std::uint8_t>(millivolts / 2U), timeout_ms);
+    }
+
+    Status Tg29::setTsWorkLowTemperatureThresholdMv(std::uint16_t millivolts,
+                                                    std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 8160U || (millivolts % 32U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::ts_vltf_work, static_cast<std::uint8_t>(millivolts / 32U), timeout_ms);
+    }
+
+    Status Tg29::setTsWorkHighTemperatureThresholdMv(std::uint16_t millivolts,
+                                                     std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 510U || (millivolts % 2U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::ts_vhtf_work, static_cast<std::uint8_t>(millivolts / 2U), timeout_ms);
+    }
+
+    Status Tg29::setJeitaCoolCurrentRatio(Tg29JeitaCurrentRatio ratio,
+                                          std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(ratio) > 2U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::jeita_cv, 0x30U, static_cast<std::uint8_t>(ratio) << 4U, timeout_ms);
+    }
+
+    Status Tg29::setJeitaWarmCurrentRatio(Tg29JeitaCurrentRatio ratio,
+                                          std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(ratio) > 2U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::jeita_cv, 0xC0U, static_cast<std::uint8_t>(ratio) << 6U, timeout_ms);
+    }
+
+    Status Tg29::setJeitaCoolTemperatureMv(std::uint16_t millivolts,
+                                           std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 4080U || (millivolts % 16U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::jeita_cool, static_cast<std::uint8_t>(millivolts / 16U), timeout_ms);
+    }
+
+    Status Tg29::setJeitaWarmTemperatureMv(std::uint16_t millivolts,
+                                           std::uint32_t timeout_ms) const
+    {
+        if (millivolts > 2040U || (millivolts % 8U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : writeRegister(
+            reg::jeita_warm, static_cast<std::uint8_t>(millivolts / 8U), timeout_ms);
+    }
+
+    Status Tg29::setBc12DetectionEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::module_enable0, reg::module0_bc12,
+            enabled ? reg::module0_bc12 : 0U, timeout_ms);
+    }
+
+    Status Tg29::readBc12DetectionResult(Tg29BcDetectResult &result,
+                                         std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        if (isError(ready))
+            return ready;
+        std::uint8_t value{};
+        const Status status = readRegister(reg::bc_detect, value, timeout_ms);
+        if (isError(status))
+            return status;
+        switch ((value >> 5U) & 0x07U)
+        {
+        case 1U: result = Tg29BcDetectResult::sdp; break;
+        case 2U: result = Tg29BcDetectResult::cdp; break;
+        case 3U: result = Tg29BcDetectResult::dcp; break;
+        default: result = Tg29BcDetectResult::unknown; break;
+        }
+        return Status::ok;
+    }
+
+    Status Tg29::setBoostEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::module_enable1, reg::module1_boost,
+            enabled ? reg::module1_boost : 0U, timeout_ms);
+    }
+
+    Status Tg29::setBoostVoltageMv(std::uint16_t millivolts,
+                                   std::uint32_t timeout_ms) const
+    {
+        if (millivolts < 4550U || millivolts > 5510U || ((millivolts - 4550U) % 64U) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::boost, 0xF0U, static_cast<std::uint8_t>((millivolts - 4550U) / 64U) << 4U,
+            timeout_ms);
+    }
+
+    Status Tg29::setBoostDisableThreshold(Tg29BoostDisableThreshold threshold,
+                                          std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(threshold) > 3U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::boost, 0x0CU, static_cast<std::uint8_t>(threshold) << 2U, timeout_ms);
+    }
+
+    Status Tg29::setBoostCurrentLimit(Tg29BoostCurrentLimit limit,
+                                      std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(limit) > 3U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::boost, 0x03U, static_cast<std::uint8_t>(limit), timeout_ms);
+    }
+
+    Status Tg29::setGreenModeEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::low_power, 1U, enabled ? 1U : 0U, timeout_ms);
+    }
+
+    Status Tg29::setAutoSleepEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::sleep, 1U << 6U, enabled ? (1U << 6U) : 0U, timeout_ms);
+    }
+
+    Status Tg29::setAutoSleepRailMap(std::uint32_t rail_mask,
+                                     std::uint32_t timeout_ms) const
+    {
+        if ((rail_mask & ~autoSleepAll) != 0U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        if (isError(ready))
+            return ready;
+        const std::uint8_t maps[] = {
+            static_cast<std::uint8_t>((rail_mask & 0x07U) |
+                                      ((rail_mask >> 4U) & 0x0FU) << 4U),
+            static_cast<std::uint8_t>(((rail_mask >> 8U) & 0x0FU) |
+                                      (((rail_mask >> 12U) & 0x0FU) << 4U)),
+            static_cast<std::uint8_t>((rail_mask >> 16U) & 0x03U),
+        };
+        const std::uint8_t addresses[] = {reg::auto_sleep_map0, reg::auto_sleep_map1,
+                                          reg::auto_sleep_map2};
+        for (std::size_t index = 0; index < 3U; ++index)
+        {
+            const Status result = writeRegister(addresses[index], maps[index], timeout_ms);
+            if (isError(result))
+                return result;
+        }
+        return Status::ok;
+    }
+
+    Status Tg29::setFastPowerOnEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::fast_power_on4, 1U << 5U, enabled ? (1U << 5U) : 0U, timeout_ms);
+    }
+
+    Status Tg29::setFastWakeupEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::fast_power_on4, 1U << 4U, enabled ? (1U << 4U) : 0U, timeout_ms);
+    }
+
+    Status Tg29::setFastPowerOnSequence(Tg29Dcdc dcdc, Tg29PowerOnSequence sequence,
+                                        std::uint32_t timeout_ms) const
+    {
+        if (dcdc == Tg29Dcdc::dcdc4)
+            return Status::unsupported;
+        if (!isValidDcdc(dcdc) || static_cast<std::uint8_t>(sequence) > 3U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::fast_power_on0, static_cast<std::uint8_t>(0x03U << (2U * static_cast<std::uint8_t>(dcdc))),
+            static_cast<std::uint8_t>(sequence) << (2U * static_cast<std::uint8_t>(dcdc)), timeout_ms);
+    }
+
+    Status Tg29::setFastPowerOnSequence(Tg29Ldo ldo, Tg29PowerOnSequence sequence,
+                                        std::uint32_t timeout_ms) const
+    {
+        if (!isValidLdo(ldo) || static_cast<std::uint8_t>(sequence) > 3U)
+            return Status::invalid_argument;
+        const auto index = static_cast<std::uint8_t>(ldo);
+        const Status ready = checkReady(timeout_ms);
+        if (isError(ready))
+            return ready;
+        if (index == 12U)
+            return updateRegisterBits(reg::fast_power_on4, 0x03U,
+                                      static_cast<std::uint8_t>(sequence), timeout_ms);
+        const std::uint8_t map = index < 4U ? reg::fast_power_on1
+                                  : index < 8U ? reg::fast_power_on2 : reg::fast_power_on3;
+        const std::uint8_t slot = index % 4U;
+        return updateRegisterBits(map, static_cast<std::uint8_t>(0x03U << (2U * slot)),
+                                  static_cast<std::uint8_t>(sequence) << (2U * slot), timeout_ms);
+    }
+
+    Status Tg29::setChargeLedMode(Tg29ChargeLedMode mode, std::uint32_t timeout_ms) const
+    {
+        const auto value = static_cast<std::uint8_t>(mode);
+        if (value > 6U || (value > 3U && value != 6U))
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(reg::charge_led, 0x07U, value, timeout_ms);
+    }
+
+    Status Tg29::setChargeLedOutput(Tg29ChargeLedOutput output, std::uint32_t timeout_ms) const
+    {
+        if (static_cast<std::uint8_t>(output) > 3U)
+            return Status::invalid_argument;
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::charge_led, 0x30U, static_cast<std::uint8_t>(output) << 4U, timeout_ms);
+    }
+
+    Status Tg29::setChargeLedBreathingEnabled(bool enabled, std::uint32_t timeout_ms) const
+    {
+        const Status ready = checkReady(timeout_ms);
+        return isError(ready) ? ready : updateRegisterBits(
+            reg::charge_led, 1U << 6U, enabled ? (1U << 6U) : 0U, timeout_ms);
+    }
+
     Status Tg29::setDcdcEnabled(Tg29Dcdc dcdc, bool enabled, std::uint32_t timeout_ms) const
     {
+        if (dcdc == Tg29Dcdc::dcdc4)
+            return Status::unsupported;
         if (!isValidDcdc(dcdc))
             return Status::invalid_argument;
         const auto mask = static_cast<std::uint8_t>(1U << static_cast<std::uint8_t>(dcdc));
@@ -187,6 +689,8 @@ namespace pdl::charge
     Status Tg29::setDcdcVoltageMv(Tg29Dcdc dcdc, std::uint16_t millivolts,
                                   std::uint32_t timeout_ms) const
     {
+        if (dcdc == Tg29Dcdc::dcdc4)
+            return Status::unsupported;
         std::uint8_t code{};
         if (!encodeDcdcVoltage(dcdc, millivolts, code))
             return Status::invalid_argument;
@@ -345,6 +849,8 @@ namespace pdl::charge
     Status Tg29::setDcdcUnderVoltagePowerOffEnabled(Tg29Dcdc dcdc, bool enabled,
                                                     std::uint32_t timeout_ms) const
     {
+        if (dcdc == Tg29Dcdc::dcdc4)
+            return Status::unsupported;
         if (!isValidDcdc(dcdc))
             return Status::invalid_argument;
         const auto mask = static_cast<std::uint8_t>(1U << static_cast<std::uint8_t>(dcdc));
@@ -506,7 +1012,53 @@ namespace pdl::charge
         value.raw_status0 = raw[0];
         value.raw_status1 = raw[1];
         value.vbus_good = (raw[0] & reg::status0_vbus_good) != 0U;
+        value.batfet_open = (raw[0] & reg::status0_batfet_on) != 0U;
+        value.batfet_on = (raw[0] & reg::status0_batfet_on) != 0U;
+        value.battery_present = (raw[0] & reg::status0_battery_present) != 0U;
+        value.battery_active = (raw[0] & reg::status0_battery_active) != 0U;
+        value.thermal_regulation = (raw[0] & reg::status0_thermal_regulation) != 0U;
+        value.current_limited = (raw[0] & reg::status0_current_limit) != 0U;
+        value.input_voltage_limited = (raw[1] & reg::status1_vindpm) != 0U;
         value.system_on = (raw[1] & reg::status1_system_on) != 0U;
+        switch ((raw[1] & reg::status1_battery_current_direction_mask) >> 5U)
+        {
+        case 0U:
+            value.battery_current_direction = Tg29BatteryCurrentDirection::standby;
+            break;
+        case 1U:
+            value.battery_current_direction = Tg29BatteryCurrentDirection::charging;
+            break;
+        case 2U:
+            value.battery_current_direction = Tg29BatteryCurrentDirection::discharging;
+            break;
+        default:
+            value.battery_current_direction = Tg29BatteryCurrentDirection::unknown;
+            break;
+        }
+        switch (raw[1] & 0x07U)
+        {
+        case 0U:
+            value.charge_state = Tg29ChargeState::trickle;
+            break;
+        case 1U:
+            value.charge_state = Tg29ChargeState::precharge;
+            break;
+        case 2U:
+            value.charge_state = Tg29ChargeState::constant_current;
+            break;
+        case 3U:
+            value.charge_state = Tg29ChargeState::constant_voltage;
+            break;
+        case 4U:
+            value.charge_state = Tg29ChargeState::complete;
+            break;
+        case 5U:
+            value.charge_state = Tg29ChargeState::not_charging;
+            break;
+        default:
+            value.charge_state = Tg29ChargeState::unknown;
+            break;
+        }
         status = value;
         return Status::ok;
     }
@@ -525,6 +1077,9 @@ namespace pdl::charge
         value.vbus_over_voltage = (raw & reg::fault_vbus_over_voltage) != 0U;
         value.dcdc_over_voltage = (raw & reg::fault_dcdc_over_voltage) != 0U;
         value.vsys_over_voltage = (raw & reg::fault_vsys_over_voltage) != 0U;
+        value.battery_under_voltage = (raw & reg::fault_vbat_uvlo) != 0U;
+        value.battery_over_temperature = (raw & reg::fault_battery_over_temperature) != 0U;
+        value.battery_under_temperature = (raw & reg::fault_battery_under_temperature) != 0U;
         status = value;
         return Status::ok;
     }
