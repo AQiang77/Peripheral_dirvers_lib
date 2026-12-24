@@ -18,11 +18,19 @@
 - [ ] Put public API, implementation, and private registers in their expected
       directories.
 - [ ] Add source files and only necessary dependencies to CMake.
-- [ ] Check that `PDL_ROOT/readme.md` (English) and `PDL_ROOT/readme_cn.md`
-      (Simplified Chinese) list the same drivers and variants, link to the
-      correct headers and reflect the same MCU and build constraints.
-      Keep usage examples out of both root READMEs.
 - [ ] Use existing `Status` and log facilities.
+
+## Driver Versions And Documentation
+
+- [ ] For each new chip or variant, verify its `CHANGELOG.md` entry against
+      the implementation and the PDL repository's release history. Check the
+      recorded baseline and keep unreleased additions out of published releases.
+- [ ] Compare `readme.md` and `readme_cn.md` by driver and interface. Verify
+      each public header link, capability, Kconfig symbol and MCU constraint.
+      Match `Since` to `首次支持版本` and preserve existing first releases.
+- [ ] Check that each addition appears once in the appropriate changelog
+      section and both tables. A development baseline alone does not establish
+      first support. Verify any published first release against its tagged source.
 
 ## API Behavior
 
@@ -73,6 +81,7 @@ Then:
 Report separately:
 
 - files and public APIs added;
+- PDL baseline, first support status and updates to all three documents for new drivers;
 - data-sheet assumptions and intentionally omitted features;
 - compile targets completed;
 - unit tests built and actually executed;

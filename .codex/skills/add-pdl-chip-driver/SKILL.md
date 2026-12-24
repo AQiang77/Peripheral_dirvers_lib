@@ -5,8 +5,8 @@ description: Add and port MCU peripheral chip drivers into this repository's per
 
 # Add PDL Chip Driver
 
-Build a verified, portable chip driver that follows the library's ownership,
-status, logging, and test conventions.
+Build a portable chip driver using the library's ownership, status, logging,
+and test conventions. Document new drivers in the changelog and both READMEs.
 
 ## Load The Right References
 
@@ -120,13 +120,40 @@ port/<platform>        native SDK handles and error translation
    wrapper. A normal chip driver should compile against PDL interfaces.
 3. Add Kconfig options only for compile-time library behavior. Do not put board
    wiring or product power policy in the library Kconfig.
-4. For every new chip driver or supported variant, update both
-   `PDL_ROOT/readme.md` (English) and `PDL_ROOT/readme_cn.md` (Simplified Chinese)
-   in the same change. Keep the two tables in sync. Include the category,
-   chip or family, interface, capabilities, and public header link. Update the
-   MCU support table when targets or hardware requirements change. Distinguish
-   confirmed targets from potential ports. Keep both root READMEs free of usage
-   examples.
+
+## Record Driver Versions
+
+For every new driver or newly supported variant, update all three files in
+`PDL_ROOT` in the same change. Read their current contents before editing.
+
+1. Identify the PDL release the work builds on. Run the following from the
+   library root, including when PDL is a submodule.
+
+   ```sh
+   git describe --tags --abbrev=0 --match "[0-9]*.[0-9]*.[0-9]*" --match "v[0-9]*.[0-9]*.[0-9]*" HEAD
+   ```
+
+   Cross-check the reachable release tag against `CHANGELOG.md`. Use the
+   library's version, never the parent project's tag or a dependency version.
+   If tags are missing, use a documented PDL release for this checkout when
+   verifiable. Otherwise report the missing baseline and leave it unspecified.
+2. In `CHANGELOG.md`, add or update one English entry under `## [Unreleased]`
+   → `### Added`. Name the chip, interface, key capabilities and current PDL
+   baseline. For example, `- Added XYZ123 I²C temperature sensing (based on PDL 1.1.0).`
+   Substitute the actual chip and version. Preserve published sections and
+   comparison links. If a target release was specified, record it as planned.
+3. Update the driver tables in `readme.md` (English) and `readme_cn.md`
+   (Simplified Chinese). Match category, chip or family, interface, public
+   header link, capabilities and `Since` / `首次支持版本`. Use `Unreleased` for
+   new code until a release includes it. Give a later variant its own row or
+   explicit version note so the original driver's first release stays intact.
+   Synchronize applicable Kconfig examples, MCU support and hardware requirements.
+   Distinguish confirmed targets from potential ports.
+4. When preparing a requested release, move the relevant entries to the
+   designated version, update comparison links and replace the corresponding
+   `Unreleased` cells in both tables with that version. For a documentation
+   backfill, verify the earliest tag containing the implementation. Do not
+   infer a version bump, create tags or publish as part of adding a driver.
 
 ## Test From Transactions Upward
 
