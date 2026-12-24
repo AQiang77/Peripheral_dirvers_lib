@@ -98,7 +98,9 @@ Status SpiBus::initialize(const Config &config)
         config.quad_wp,
         config.quad_hd};
     if (config.host <= SPI1_HOST || config.host >= SPI_HOST_MAX ||
-        config.sclk == GPIO_NUM_NC ||
+        (config.mosi_only ? (config.sclk != GPIO_NUM_NC || config.miso != GPIO_NUM_NC ||
+                             config.quad_wp != GPIO_NUM_NC || config.quad_hd != GPIO_NUM_NC)
+                          : config.sclk == GPIO_NUM_NC) ||
         (config.mosi == GPIO_NUM_NC && config.miso == GPIO_NUM_NC) ||
         !isValidOutputPin(config.mosi) || !isValidInputPin(config.miso) ||
         !isValidOutputPin(config.sclk) || !isValidOutputPin(config.quad_wp) ||

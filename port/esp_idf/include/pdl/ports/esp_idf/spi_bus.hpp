@@ -23,6 +23,7 @@ public:
         int interrupt_flags{};
         bool data_io_default_high{};
         bool allow_power_down{};
+        bool mosi_only{}; // Serialize on MOSI without routing SCLK to a GPIO.
     };
 
     SpiBus() = default;

@@ -1,7 +1,7 @@
 menu "Peripheral Drivers Library"
 
 config PDL_LOG_ENABLE
-    bool
+    bool "Enable runtime logs"
     default n
     help
         Enable runtime logs emitted by peripheral_drivers_lib. Each line uses
@@ -16,16 +16,16 @@ choice PDL_LOG_LEVEL_CHOICE
         Warning includes E/W; Info includes E/W/I; Debug includes E/W/I/D.
 
 config PDL_LOG_LEVEL_ERROR
-    bool
+    bool "Error"
 
 config PDL_LOG_LEVEL_WARNING
-    bool
+    bool "Warning"
 
 config PDL_LOG_LEVEL_INFO
-    bool
+    bool "Info"
 
 config PDL_LOG_LEVEL_DEBUG
-    bool
+    bool "Debug"
 
 endchoice
 
@@ -33,18 +33,26 @@ endif
 
 menu "Driver selection"
 
+menu "ADC drivers"
+
+config PDL_DRIVER_ADC_ADS1115
+    bool "ADS1115 16-bit ADC driver"
+    default n
+
+endmenu
+
 menu "Audio drivers"
 
 config PDL_DRIVER_AUDIO_ES7210
-    bool
+    bool "ES7210 audio ADC driver"
     default n
 
 config PDL_DRIVER_AUDIO_ES8311
-    bool
+    bool "ES8311 audio codec driver"
     default n
 
 config PDL_DRIVER_AUDIO_ES8389
-    bool
+    bool "ES8389 audio codec driver"
     default n
 
 endmenu
@@ -52,7 +60,7 @@ endmenu
 menu "Camera drivers"
 
 config PDL_DRIVER_CAMERA_OV2710
-    bool
+    bool "OV2710 camera driver"
     default n
 
 endmenu
@@ -60,11 +68,11 @@ endmenu
 menu "Charge management drivers"
 
 config PDL_DRIVER_CHARGE_AXP517
-    bool
+    bool "AXP517 charge management driver"
     default n
 
 config PDL_DRIVER_CHARGE_TG29
-    bool
+    bool "TG29 charge management driver"
     default n
 
 endmenu
@@ -72,26 +80,26 @@ endmenu
 menu "Display drivers"
 
 config PDL_DRIVER_DISPLAY_CO5300
-    bool
+    bool "CO5300 display driver"
     default n
 
 config PDL_DRIVER_DISPLAY_JD9365
-    bool
+    bool "JD9365 display driver"
     depends on SOC_MIPI_DSI_SUPPORTED
     default n
 
 config PDL_DRIVER_DISPLAY_JD9365DA
-    bool
+    bool "JD9365DA display driver"
     depends on SOC_MIPI_DSI_SUPPORTED
     default n
 
 config PDL_DRIVER_DISPLAY_ILI9882
-    bool
+    bool "ILI9882 display driver"
     depends on SOC_MIPI_DSI_SUPPORTED
     default n
 
 config PDL_DRIVER_DISPLAY_ST7796
-    bool
+    bool "ST7796 display driver"
     depends on SOC_MIPI_DSI_SUPPORTED
     default n
 
@@ -108,7 +116,7 @@ endmenu
 menu "GPIO expander drivers"
 
 config PDL_DRIVER_EXPAND_IO_XL9555
-    bool
+    bool "XL9555 GPIO expander driver"
     default n
 
 endmenu
@@ -116,7 +124,27 @@ endmenu
 menu "GPS drivers"
 
 config PDL_DRIVER_GPS_L76K
-    bool
+    bool "L76K GPS driver"
+    default n
+
+endmenu
+
+menu "Keypad scan drivers"
+
+config PDL_DRIVER_KEYPAD_SCAN_TCA8418
+    bool "TCA8418 keypad scanner driver"
+    default n
+
+endmenu
+
+menu "LED drivers"
+
+config PDL_DRIVER_LED_AW21009
+    bool "AW21009 LED controller driver"
+    default n
+
+config PDL_DRIVER_LED_WS2812
+    bool "WS2812 RGB LED strip driver"
     default n
 
 endmenu
@@ -124,7 +152,11 @@ endmenu
 menu "Motor drivers"
 
 config PDL_DRIVER_MOTOR_DRV2605
-    bool
+    bool "DRV2605 haptic driver"
+    default n
+
+config PDL_DRIVER_MOTOR_AW86224
+    bool "AW86224 haptic motor driver"
     default n
 
 endmenu
@@ -132,7 +164,7 @@ endmenu
 menu "Power management drivers"
 
 config PDL_DRIVER_POWER_SGM38121
-    bool
+    bool "SGM38121 power management driver"
     default n
 
 endmenu
@@ -140,11 +172,15 @@ endmenu
 menu "Sensor drivers"
 
 config PDL_DRIVER_SENSOR_QMI8658C
-    bool
+    bool "QMI8658C IMU sensor driver"
     default n
 
 config PDL_DRIVER_SENSOR_QMC6309
-    bool
+    bool "QMC6309 magnetic sensor driver"
+    default n
+
+config PDL_DRIVER_SENSOR_BME280
+    bool "BME280 environmental sensor driver"
     default n
 
 endmenu
@@ -152,19 +188,19 @@ endmenu
 menu "Touch drivers"
 
 config PDL_DRIVER_TOUCH_GT911
-    bool
+    bool "GT911 touch controller driver"
     default n
 
 config PDL_DRIVER_TOUCH_HYN_CHIP
-    bool
+    bool "Hynitron CST touch controller driver"
     default n
 
 config PDL_DRIVER_TOUCH_ILI9882
-    bool
+    bool "ILI9882 touch controller driver"
     default n
 
 config PDL_DRIVER_TOUCH_JADARD
-    bool
+    bool "Jadard touch controller driver"
     default n
 
 endmenu

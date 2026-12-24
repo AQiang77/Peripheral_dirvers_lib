@@ -9,6 +9,10 @@ set(PDL_SRCS
     "port/esp_idf/src/uart_device.cpp"
 )
 
+if(CONFIG_PDL_DRIVER_ADC_ADS1115)
+    list(APPEND PDL_SRCS "src/drivers/adc/ads1115/ads1115.cpp")
+endif()
+
 if(CONFIG_PDL_DRIVER_AUDIO_ES7210)
     list(APPEND PDL_SRCS "src/drivers/audio/es7210/es7210.cpp")
 endif()
@@ -81,8 +85,27 @@ if(CONFIG_PDL_DRIVER_GPS_L76K)
     list(APPEND PDL_SRCS "src/drivers/gps/l76k/l76k.cpp")
 endif()
 
+if(CONFIG_PDL_DRIVER_KEYPAD_SCAN_TCA8418)
+    list(APPEND PDL_SRCS "src/drivers/keypad_scan/tca8418/tca8418.cpp")
+endif()
+
+if(CONFIG_PDL_DRIVER_LED_AW21009)
+    list(APPEND PDL_SRCS "src/drivers/led/aw21009/aw21009.cpp")
+endif()
+
+if(CONFIG_PDL_DRIVER_LED_WS2812)
+    list(APPEND PDL_SRCS "src/drivers/led/ws2812/ws2812.cpp")
+    if(CONFIG_SOC_RMT_SUPPORTED)
+        list(APPEND PDL_SRCS "port/esp_idf/src/ws2812_rmt.cpp")
+    endif()
+endif()
+
 if(CONFIG_PDL_DRIVER_MOTOR_DRV2605)
     list(APPEND PDL_SRCS "src/drivers/motor/drv2605/drv2605.cpp")
+endif()
+
+if(CONFIG_PDL_DRIVER_MOTOR_AW86224)
+    list(APPEND PDL_SRCS "src/drivers/motor/aw86224/aw86224.cpp")
 endif()
 
 if(CONFIG_PDL_DRIVER_POWER_SGM38121)
@@ -95,6 +118,10 @@ endif()
 
 if(CONFIG_PDL_DRIVER_SENSOR_QMC6309)
     list(APPEND PDL_SRCS "src/drivers/sensor/qmc6309/qmc6309.cpp")
+endif()
+
+if(CONFIG_PDL_DRIVER_SENSOR_BME280)
+    list(APPEND PDL_SRCS "src/drivers/sensor/bme280/bme280.cpp")
 endif()
 
 if(CONFIG_PDL_DRIVER_TOUCH_JADARD)
@@ -117,6 +144,7 @@ set(PDL_REQUIRES
     esp_driver_gpio
     esp_driver_i2c
     esp_driver_spi
+    esp_driver_rmt
     esp_driver_uart
     # The public IP101 header exposes ESP-IDF Ethernet PHY types. Keep this
     # requirement unconditional so IDF's early dependency pass also exports

@@ -16,7 +16,7 @@ enum class Xl9555PinMode : std::uint8_t
 class Xl9555
 {
 public:
-    static constexpr std::uint16_t defaultI2cAddress = 0x20;
+    static constexpr std::uint16_t defaultI2cAddress = 0x22;
     static constexpr std::uint8_t pinCount = 16;
     static constexpr std::uint16_t allPins = 0xFFFF;
 
